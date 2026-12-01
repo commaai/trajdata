@@ -31,7 +31,9 @@ def df_expand_json(df: pd.DataFrame) -> pd.DataFrame:
             if key not in ["key", "version"]
             else key
         )
-        df = df.join(pd.json_normalize(df[key]).add_prefix(f"{cap_key}."))
+        records = [value if isinstance(value, dict) else {} for value in df[key]]
+        expanded = pd.json_normalize(records).set_axis(df.index)
+        df = df.join(expanded.add_prefix(f"{cap_key}."))
 
     return df
 
